@@ -127,6 +127,53 @@
     $("#inicio").classList.add("con-foto");
   }
 
+  /* ---------- Rótulo vivo ----------
+     Cada pocos segundos falla una letra. Uno de cada cuatro turnos es un duelo:
+     se queda solo PLATA, luego solo PLOMO, y vuelven las dos. */
+  // Centro y medio tamaño de cada letra, en % de la imagen: [x, y, ancho, alto].
+  // Falta la T de PLATA a propósito: su recorte pisa la A de al lado.
+  const LETRAS = {
+    ancho: [[49.4, 23, 7, 14.5], [58.9, 23.2, 5.6, 13], [68.2, 24, 6, 13], [86.4, 24.8, 5.8, 13],
+      [49.7, 48.4, 3.2, 7], [56.9, 46.8, 4, 9.5], [62.9, 47, 4, 9.5], [70, 47, 4.3, 9.5], [78.6, 47.2, 5.6, 9.5], [87, 47.2, 4.4, 9.5]],
+    movil: [[14, 19, 12.5, 12], [31, 19.5, 9.5, 11], [49, 19, 11, 11], [84.6, 19, 11, 11],
+      [14.4, 40.2, 5.5, 5.6], [27.2, 38.8, 7.4, 8], [38.6, 38.8, 7.4, 8], [51.8, 38.8, 8, 8], [68.6, 38.8, 10.5, 8], [85.4, 38.8, 8, 8]]
+  };
+  const pantallaAncha = matchMedia("(min-width: 900px)");
+  const [plata, plomo, fallo] = [".plata", ".plomo", ".fallo"].map((s) => $(`#fachada ${s}`));
+  let ultima = -1;
+
+  function fallaLetra(i) {
+    if (i === undefined) do i = Math.floor(Math.random() * LETRAS.ancho.length); while (i === ultima);
+    ultima = i;
+    const [x, y, w, h] = LETRAS[pantallaAncha.matches ? "ancho" : "movil"][i];
+    Object.entries({ x, y, w, h }).forEach(([k, v]) => fallo.style.setProperty(`--${k}`, `${v}%`));
+    // Dos caídas en 1,7 s: se nota, pero no llega a destellar.
+    return [fallo.animate(
+      { opacity: [0, .85, .15, .1, .95, .9, .3, 0], offset: [0, .06, .16, .36, .44, .8, .9, 1] },
+      { duration: 1700 })];
+  }
+
+  function duelo() {
+    const opciones = { duration: 6800, easing: "linear" };
+    return [
+      plomo.animate({ opacity: [1, .1, .04, .04, .7, .45, 1, 1], offset: [0, .05, .09, .36, .40, .43, .47, 1] }, opciones),
+      plata.animate({ opacity: [1, 1, .1, .04, .04, .7, .45, 1, 1], offset: [0, .46, .51, .55, .82, .86, .89, .93, 1] }, opciones)
+    ];
+  }
+
+  if (fallo && fallo.animate && "IntersectionObserver" in window) {
+    let visible = true, turnos = 0, reloj;
+    const siguiente = (ms) => { clearTimeout(reloj); reloj = setTimeout(vive, ms); };
+    const vive = () => {
+      if (!visible || document.hidden || reduce.matches) return; // se reanuda al volver
+      const [a] = ++turnos % 4 === 2 ? duelo() : fallaLetra(turnos === 1 ? 9 : undefined);
+      a.onfinish = () => siguiente(2200 + Math.random() * 2600);
+    };
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) siguiente(3200); else clearTimeout(reloj); }, { threshold: .15 }).observe($("#fachada"));
+    document.addEventListener("visibilitychange", () => { if (!document.hidden && visible) siguiente(2000); });
+    reduce.addEventListener("change", () => siguiente(1000));
+  }
+
   /* ---------- Carrusel ---------- */
   const rail = $("#rail");
   rail.innerHTML = [...platos.values()].filter((p) => p.estrella).map((p) => `
@@ -265,5 +312,5 @@
     cargarMapa();
   }
 
-  window.PP = { estado }; // para comprobar el horario: PP.estado(new Date("2027-01-01T12:00:00+01:00"))
+  window.PP = { estado, fallaLetra, duelo }; // para comprobar el horario: PP.estado(new Date("2027-01-01T12:00:00+01:00"))
 })();
