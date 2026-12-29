@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Plata o Plomo · Comida colombiana en Palencia (demo)</title>
+<meta name="description" content="Restaurante bar de comida colombiana en Palencia. Carta, horario, pedidos por WhatsApp y cómo llegar.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0b0a0a">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/permanent-marker.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/styles.css">
+<script src="js/config.js"></script>
+</head>
+<body>
+<a class="saltar" href="#carta">Saltar a la carta</a>
+
+<header class="top">
+  <a class="marca" href="#inicio">Plata <i>o</i> Plomo</a>
+  <span class="demo">Demo</span>
+  <nav aria-label="Principal">
+    <a href="#carta">Carta</a>
+    <a href="#fotos">Fotos</a>
+    <a href="#donde">Dónde</a>
+  </nav>
+  <div class="top-cta">
+    <a class="btn linea" href="tel:+34979710775">979 71 07 75</a>
+    <a class="btn wa" data-wa href="#donde" target="_blank" rel="noopener">WhatsApp</a>
+  </div>
+</header>
+
+<main>
+  <section class="hero" id="inicio">
+    <div class="fachada" id="fachada"></div>
+    <div class="cont">
+      <p class="estado" data-estado role="status"><i></i><span>Consulta el horario</span></p>
+      <h1 aria-label="Plata o Plomo"><span class="w w1" aria-hidden="true">Plata</span> <span class="w w2" aria-hidden="true">o</span> <span class="w w3" aria-hidden="true">Plomo<b class="bala"></b></span></h1>
+      <p class="lema">Restaurante bar de comida colombiana en Palencia</p>
+      <div class="acciones">
+        <a class="btn rojo" href="#carta">Ver carta</a>
+        <a class="btn wa" data-wa href="#donde" target="_blank" rel="noopener">WhatsApp</a>
+        <a class="btn linea" href="tel:+34979710775">Llamar</a>
+      </div>
+      <p class="cocina" id="cocina"></p>
+    </div>
+  </section>
+
+  <section class="sec estrellas" aria-labelledby="t-estrellas">
+    <div class="cont cab rv">
+      <h2 id="t-estrellas">Platos estrella</h2>
+      <div class="flechas">
+        <button type="button" data-mover="-1" aria-label="Platos anteriores">←</button>
+        <button type="button" data-mover="1" aria-label="Platos siguientes">→</button>
+      </div>
+    </div>
+    <ul class="rail rv" id="rail" tabindex="0" aria-label="Platos estrella, desliza para ver más"></ul>
+  </section>
+
+  <section class="sec carta" id="carta" aria-labelledby="t-carta">
+    <div class="cont cab rv">
+      <h2 id="t-carta">La carta</h2>
+      <p class="dato">Domicilio <b>3 €</b></p>
+    </div>
+    <div id="carta-lista">
+      <div class="tabs-bar"><div class="cont tabs" id="tabs" role="tablist" aria-label="Categorías de la carta"></div></div>
+      <div class="cont" id="panel" role="tabpanel" tabindex="0"></div>
+    </div>
+    <p class="cont alergenos">Toca un plato para ver su ficha. Consulta los alérgenos a nuestro personal.</p>
+  </section>
+
+  <section class="sec" id="fotos" aria-labelledby="t-fotos">
+    <div class="cont rv">
+      <h2 id="t-fotos">Fotos</h2>
+      <div class="galeria" id="galeria">
+        <a class="sin-fotos" href="https://www.instagram.com/bar_restaurante_plata_o_plomo/" target="_blank" rel="noopener">
+          <strong>Mira el local y los platos en Instagram</strong>
+          <span>@bar_restaurante_plata_o_plomo →</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec donde" id="donde" aria-labelledby="t-donde">
+    <div class="cont dos rv">
+      <div>
+        <h2 id="t-donde">Horario y dirección</h2>
+        <p class="estado" data-estado><i></i><span>Consulta el horario</span></p>
+        <table id="horas">
+          <caption class="oculto">Horario de apertura</caption>
+          <tr data-d="1"><th scope="row">Lunes</th><td>Cerrado</td></tr>
+          <tr data-d="2,3,4"><th scope="row">Martes a jueves</th><td>9:00 – 22:00</td></tr>
+          <tr data-d="5,6"><th scope="row">Viernes y sábado</th><td>9:30 – 1:30</td></tr>
+          <tr data-d="0"><th scope="row">Domingo</th><td>10:30 – 22:00</td></tr>
+        </table>
+        <p class="menor">La cocina cierra a las 16:00 y vuelve a las 19:00.<br>1 de enero de 2027: cerrado por Año Nuevo.</p>
+        <address>C. Casañé 6, 34002 Palencia<br><a href="tel:+34979710775">979 71 07 75</a></address>
+        <div class="acciones">
+          <a class="btn rojo" href="https://www.google.com/maps/dir/?api=1&amp;destination=Calle%20Casa%C3%B1%C3%A9%206%2C%2034002%20Palencia" target="_blank" rel="noopener">Cómo llegar</a>
+          <a class="btn linea" href="https://www.instagram.com/bar_restaurante_plata_o_plomo/" target="_blank" rel="noopener">Instagram</a>
+        </div>
+      </div>
+      <iframe id="mapa" title="Mapa: C. Casañé 6, Palencia" loading="lazy" referrerpolicy="no-referrer-when-downgrade" data-src="https://maps.google.com/maps?q=Calle%20Casa%C3%B1%C3%A9%206%2C%2034002%20Palencia&amp;z=17&amp;hl=es&amp;output=embed"></iframe>
+    </div>
+  </section>
+</main>
+
+<footer class="cont">
+  <p class="marca">Plata <i>o</i> Plomo</p>
+  <p>Web de demostración. Consulta los alérgenos a nuestro personal.</p>
+</footer>
+
+<nav class="barra" aria-label="Contacto rápido">
+  <a class="wa" data-wa href="#donde" target="_blank" rel="noopener">WhatsApp</a>
+  <a href="tel:+34979710775">Llamar</a>
+  <a href="https://www.google.com/maps/dir/?api=1&amp;destination=Calle%20Casa%C3%B1%C3%A9%206%2C%2034002%20Palencia" target="_blank" rel="noopener">Cómo llegar</a>
+</nav>
+
+<dialog id="ficha" aria-labelledby="f-nombre">
+  <div class="hoja">
+    <button class="cerrar" type="button" data-cerrar aria-label="Cerrar">×</button>
+    <div class="media" id="f-media"></div>
+    <div class="f-txt">
+      <small id="f-cat"></small>
+      <h3 id="f-nombre"></h3>
+      <p class="f-p"><span class="precio" id="f-precio"></span> <span id="f-extra"></span></p>
+      <div id="f-ing-t"><h4>Ingredientes</h4><ul id="f-ing"></ul></div>
+      <a class="btn wa" id="f-wa" href="#donde" target="_blank" rel="noopener">Pedir por WhatsApp</a>
+      <p class="menor">Domicilio 3 €. Consulta los alérgenos a nuestro personal.</p>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="visor" aria-label="Foto ampliada">
+  <button class="cerrar" type="button" data-cerrar aria-label="Cerrar">×</button>
+  <img id="v-img" alt="">
+</dialog>
+
+<noscript><p class="cont">Activa JavaScript para ver la carta, o llámanos al 979 71 07 75.</p></noscript>
+<script src="js/carta.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
