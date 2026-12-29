@@ -107,6 +107,12 @@ h1 em, h2 em {
 /* Dos copias de la misma imagen: arriba se enciende PLATA y abajo PLOMO */
 .plata { -webkit-mask: linear-gradient(#000 29%, transparent 36%); mask: linear-gradient(#000 29%, transparent 36%); }
 .plomo { -webkit-mask: linear-gradient(transparent 29%, #000 36%); mask: linear-gradient(transparent 29%, #000 36%); }
+/* Letras apagadas con su forma exacta; la máscara enseña una sola y app.js elige cuál */
+.fallo {
+  position: absolute; inset: 0; opacity: 0;
+  -webkit-mask: radial-gradient(var(--w, 0%) var(--h, 0%) at var(--x, 0%) var(--y, 0%), #000 90%, transparent);
+  mask: radial-gradient(var(--w, 0%) var(--h, 0%) at var(--x, 0%) var(--y, 0%), #000 90%, transparent);
+}
 .hero-t { padding-top: 66vw; padding-bottom: 2.25rem; }
 .hero h1 { margin: .9rem 0 1.4rem; font: 400 clamp(3.4rem, 17.6vw, 6rem)/.93 "Anton", Impact, sans-serif; text-transform: uppercase; letter-spacing: -.015em; }
 .hero h1 .w { display: block; }
