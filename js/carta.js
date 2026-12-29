@@ -1,14 +1,14 @@
-/* CARTA: cada plato es [id, nombre, precio, [ingredientes], ¿estrella?] */
+/* CARTA: cada plato es [id, nombre, precio, [ingredientes], ¿estrella?, [opciones a elegir]] */
 const CARTA = [
   {
     id: "desayunos", nombre: "Desayunos", nota: "Todos a 8 €",
     platos: [
-      ["higado", "Hígado encebollado", 8, ["Hígado encebollado", "Yuca o patacón"]],
-      ["morcilla", "Morcilla", 8, ["Morcilla", "Patacón o patatas fritas"]],
+      ["higado", "Hígado encebollado", 8, ["Hígado encebollado", "Yuca o patacón"], false, ["con yuca", "con patacón"]],
+      ["morcilla", "Morcilla", 8, ["Morcilla", "Patacón o patatas fritas"], false, ["con patacón", "con patatas fritas"]],
       ["chicharron", "Chicharrón con yuca", 8, ["Chicharrón", "Yuca"]],
-      ["huevos", "Huevos al gusto", 8, ["Huevos perico, revueltos o rancheros", "Arepa", "Queso"]],
-      ["chorizo", "Chorizo", 8, ["Chorizo", "Yuca o patacón"]],
-      ["calentado", "Calentado de frijoles", 8, ["Frijoles", "Huevo frito o chicharrón"]]
+      ["huevos", "Huevos con arepa y queso", 8, ["Huevos perico, revueltos o rancheros", "Arepa", "Queso"], false, ["perico", "revueltos", "rancheros"]],
+      ["chorizo", "Chorizo", 8, ["Chorizo", "Yuca o patacón"], false, ["con yuca", "con patacón"]],
+      ["calentado", "Calentado de frijoles", 8, ["Frijoles", "Huevo frito o chicharrón"], false, ["con huevo frito", "con chicharrón"]]
     ]
   },
   {
@@ -45,11 +45,11 @@ const CARTA = [
   {
     id: "pescados", nombre: "Pescados y mariscos", nota: "Con arroz, ensalada y patacones", extra: "Con arroz, ensalada y patacones",
     platos: [
-      ["tilapia-dorada-trucha", "Tilapia, dorada o trucha", 18, ["Tilapia, dorada o trucha, a elegir"]],
+      ["tilapia-dorada-trucha", "Tilapia, dorada o trucha", 18, [], false, ["tilapia", "dorada", "trucha"]],
       ["salmon-marinero", "Salmón marinero", 22, ["Salmón"]],
       ["salmon-al-ajillo", "Salmón al ajillo", 25, ["Salmón", "Ajillo"]],
       ["filete-camaron", "Filete en salsa de camarón", 20, ["Filete", "Salsa de camarón"]],
-      ["tilapia-sudada", "Tilapia sudada o en zumo de coco", 20, ["Tilapia", "Sudada o en zumo de coco, a elegir"]],
+      ["tilapia-sudada", "Tilapia sudada o en zumo de coco", 20, ["Tilapia"], false, ["sudada", "en zumo de coco"]],
       ["cazuela-la-bala", "Cazuela La Bala", 25, [], true],
       ["cazuela-camaron", "Cazuela de camarón", 20, ["Camarón"]],
       ["camarones-gratinados", "Camarones gratinados", 20, ["Camarones", "Gratinado"]],
@@ -61,13 +61,13 @@ const CARTA = [
   {
     id: "jugos", nombre: "Jugos", nota: "Todos a 5 €, en agua o en leche", extra: "En agua o en leche",
     platos: [
-      ["jugo-mango", "Jugo de mango", 5, ["Mango", "Agua o leche"]],
-      ["jugo-lulo", "Jugo de lulo", 5, ["Lulo", "Agua o leche"]],
-      ["jugo-guanabana", "Jugo de guanábana", 5, ["Guanábana", "Agua o leche"]],
-      ["jugo-fresa", "Jugo de fresa", 5, ["Fresa", "Agua o leche"]],
-      ["jugo-maracuya", "Jugo de maracuyá", 5, ["Maracuyá", "Agua o leche"]],
-      ["jugo-tomate-arbol", "Jugo de tomate de árbol", 5, ["Tomate de árbol", "Agua o leche"]],
-      ["jugo-mora", "Jugo de mora", 5, ["Mora", "Agua o leche"]]
+      ["jugo-mango", "Jugo de mango", 5, ["Mango"], false, ["en agua", "en leche"]],
+      ["jugo-lulo", "Jugo de lulo", 5, ["Lulo"], false, ["en agua", "en leche"]],
+      ["jugo-guanabana", "Jugo de guanábana", 5, ["Guanábana"], false, ["en agua", "en leche"]],
+      ["jugo-fresa", "Jugo de fresa", 5, ["Fresa"], false, ["en agua", "en leche"]],
+      ["jugo-maracuya", "Jugo de maracuyá", 5, ["Maracuyá"], false, ["en agua", "en leche"]],
+      ["jugo-tomate-arbol", "Jugo de tomate de árbol", 5, ["Tomate de árbol"], false, ["en agua", "en leche"]],
+      ["jugo-mora", "Jugo de mora", 5, ["Mora"], false, ["en agua", "en leche"]]
     ]
   }
 ];

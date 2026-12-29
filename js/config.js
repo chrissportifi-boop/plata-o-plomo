@@ -19,7 +19,7 @@ const CONFIG = {
   festivos: { "2027-01-01": "Año Nuevo" },
 
   /* FOTOS: copia los archivos en /fotos y escribe aquí su nombre.
-     Mientras esté vacío, la web usa un diseño sin foto. */
+     Mientras esté vacío, la web usa los dibujos de dibujos.js. */
   fotos: {
     fachada: "",            // ej.: "fachada.webp"
     galeria: [],            // ej.: [{ src: "local-1.webp", alt: "La barra" }]
@@ -27,7 +27,9 @@ const CONFIG = {
   }
 };
 
-/* Activa las animaciones solo si el navegador y el usuario las admiten. */
+/* Activa las animaciones solo si el navegador y el usuario las admiten.
+   Si app.js no llegara a cargar, se quitan para que nada quede oculto. */
 if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
   document.documentElement.classList.add("anim");
+  setTimeout(() => { if (!window.PP) document.documentElement.classList.remove("anim"); }, 4000);
 }

@@ -4,25 +4,25 @@
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const waLink = (msg) => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`;
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+  const suave = () => (reduce.matches ? "auto" : "smooth");
+  const mayus = (t) => t[0].toUpperCase() + t.slice(1);
 
   /* ---------- Platos ---------- */
   const platos = new Map();
-  CARTA.forEach((cat) => cat.platos.forEach(([id, nombre, precio, ingredientes, estrella]) => {
-    platos.set(id, { id, nombre, precio, ingredientes, estrella: !!estrella, cat, foto: CONFIG.fotos.platos[id] || "" });
+  CARTA.forEach((cat) => cat.platos.forEach(([id, nombre, precio, ingredientes, estrella = false, opciones = []]) => {
+    platos.set(id, { id, nombre, precio, ingredientes, estrella, opciones, cat, foto: CONFIG.fotos.platos[id] || "" });
   }));
 
   const media = (p) => p.foto
     ? `<img src="fotos/${p.foto}" alt="${p.nombre}" loading="lazy" decoding="async">`
-    : `<span class="ph" aria-hidden="true"><b>${p.nombre.replace(/^(La|El|Jugo de) /, "")}</b></span>`;
+    : dibujo(p.id, p.cat.id);
 
   // Línea de ingredientes de la lista, sin repetir el nombre del plato.
   const resumen = (p) => {
-    if (p.ingredientes.length < 2) return "";
     const t = p.ingredientes.filter((i) => i !== p.nombre).join(", ").toLowerCase();
-    return `<small>${t[0].toUpperCase()}${t.slice(1)}</small>`;
+    return p.ingredientes.length > 1 && t ? `<small>${mayus(t)}</small>` : "";
   };
 
-  /* ---------- Enlaces de WhatsApp ---------- */
   $$("[data-wa]").forEach((a) => { a.href = waLink(CONFIG.mensajeConsulta); });
 
   /* ---------- Abierto / cerrado (hora de España) ---------- */
@@ -32,21 +32,21 @@
     timeZone: "Europe/Madrid", year: "numeric", month: "2-digit", day: "2-digit",
     hour: "2-digit", minute: "2-digit", hourCycle: "h23"
   });
-  const fecha = (d) => new Date(d * 864e5);           // d = número de día
+  const fecha = (d) => new Date(d * 864e5); // d = número de día
+  const festivo = (d) => CONFIG.festivos[fecha(d).toISOString().slice(0, 10)];
   const hora = (m) => `${Math.floor((m % DIA) / 60)}:${String(m % 60).padStart(2, "0")}`;
 
   // Turno que EMPIEZA el día d. El de viernes y sábado termina de madrugada.
   const turno = (d) => {
     const h = CONFIG.horario[fecha(d).getUTCDay()];
-    if (!h || CONFIG.festivos[fecha(d).toISOString().slice(0, 10)]) return null;
-    return { d, ini: d * DIA + h.abre, fin: d * DIA + h.cierra };
+    return h && !festivo(d) ? { d, ini: d * DIA + h.abre, fin: d * DIA + h.cierra } : null;
   };
 
   function estado(date = new Date()) {
     const p = Object.fromEntries(fmtMadrid.formatToParts(date).map((x) => [x.type, +x.value]));
     const hoy = Date.UTC(p.year, p.month - 1, p.day) / 864e5;
-    const ahora = hoy * DIA + p.hour * 60 + p.minute;
-    const base = { hoy: fecha(hoy).getUTCDay(), minutos: p.hour * 60 + p.minute };
+    const minutos = p.hour * 60 + p.minute;
+    const ahora = hoy * DIA + minutos;
 
     for (const d of [hoy, hoy - 1]) {
       const t = turno(d);
@@ -55,45 +55,64 @@
         const { cierra, vuelve } = CONFIG.cocina;
         const cocina = m < cierra ? `Cocina abierta hasta las ${hora(cierra)}`
           : m < vuelve ? `La cocina vuelve a las ${hora(vuelve)}` : "";
-        return { ...base, abierto: true, texto: `Abierto ahora · hasta las ${hora(t.fin)}`, cocina };
+        // De madrugada, el día que cuenta es el del turno que sigue abierto.
+        return { hoy, minutos, dia: fecha(d).getUTCDay(), abierto: true, texto: `Abierto ahora · hasta las ${hora(t.fin)}`, cocina };
       }
     }
-    const festivo = CONFIG.festivos[fecha(hoy).toISOString().slice(0, 10)];
+    const cerrado = { hoy, minutos, dia: festivo(hoy) ? null : fecha(hoy).getUTCDay(), abierto: false, texto: "Cerrado ahora", cocina: festivo(hoy) ? `Hoy cerramos por ${festivo(hoy)}` : "" };
     for (let k = 0; k < 14; k++) {
       const t = turno(hoy + k);
       if (t && t.ini > ahora) {
         const cuando = k === 0 ? "hoy" : k === 1 ? "mañana" : `el ${DIAS[fecha(t.d).getUTCDay()]}`;
-        return {
-          ...base, abierto: false,
-          texto: `Cerrado ahora · abre ${cuando} a las ${hora(t.ini)}`,
-          cocina: festivo ? `Hoy cerramos por ${festivo}` : ""
-        };
+        return { ...cerrado, texto: `Cerrado ahora · abre ${cuando} a las ${hora(t.ini)}` };
       }
     }
-    return { ...base, abierto: false, texto: "Cerrado ahora", cocina: "" };
+    return cerrado;
   }
 
+  // La tabla sale de CONFIG.horario: los días seguidos con las mismas horas van juntos.
+  const grupos = [];
+  [1, 2, 3, 4, 5, 6, 0].forEach((d) => {
+    const h = CONFIG.horario[d];
+    const horas = h ? `${hora(h.abre)} – ${hora(h.cierra)}` : "Cerrado";
+    const ultimo = grupos[grupos.length - 1];
+    if (ultimo && ultimo.horas === horas) ultimo.dias.push(d);
+    else grupos.push({ dias: [d], horas });
+  });
+  $("#horas tbody").innerHTML = grupos.map(({ dias, horas }) => {
+    const a = DIAS[dias[0]], b = DIAS[dias[dias.length - 1]];
+    const nombre = dias.length === 1 ? a : dias.length === 2 ? `${a} y ${b}` : `${a} a ${b}`;
+    return `<tr data-d="${dias}"><th scope="row">${mayus(nombre)}</th><td>${horas}</td></tr>`;
+  }).join("");
+
+  const poner = (el, t) => { if (el.textContent !== t) el.textContent = t; }; // no repite avisos al lector de pantalla
   function pintarEstado() {
     const e = estado();
     $$("[data-estado]").forEach((el) => {
       el.classList.toggle("on", e.abierto);
-      $("span", el).textContent = e.texto;
+      poner($("span", el), e.texto);
     });
-    $("#cocina").textContent = e.cocina;
-    $$("#horas tr").forEach((tr) => tr.classList.toggle("hoy", tr.dataset.d.split(",").includes(String(e.hoy))));
+    poner($("#cocina"), e.cocina);
+    $$("#horas tr").forEach((tr) => tr.classList.toggle("hoy", tr.dataset.d.split(",").includes(String(e.dia))));
+    // Avisa de los festivos de los próximos 60 días y los retira cuando pasan.
+    poner($("#festivos"), Object.entries(CONFIG.festivos)
+      .filter(([f]) => { const n = Date.parse(f) / 864e5 - e.hoy; return n >= 0 && n <= 60; })
+      .map(([f, motivo]) => `${new Date(f).toLocaleDateString("es-ES", { dateStyle: "long", timeZone: "UTC" })}: cerrado por ${motivo}.`).join(" "));
   }
   pintarEstado();
   setInterval(pintarEstado, 30000);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) pintarEstado(); });
 
-  /* ---------- Fachada ---------- */
+  /* ---------- Portada ---------- */
   if (CONFIG.fotos.fachada) {
     const img = new Image();
     img.alt = "Fachada de Plata o Plomo en la calle Casañé";
     img.fetchPriority = "high";
     img.src = `fotos/${CONFIG.fotos.fachada}`;
     $("#fachada").append(img);
-    $("#fachada").classList.add("con-foto");
+    $("#inicio").classList.add("con-foto");
+  } else {
+    $("#hero-dibujo").innerHTML = dibujo("plata-o-plomo");
   }
 
   /* ---------- Carrusel ---------- */
@@ -102,26 +121,25 @@
     <li><button class="card" type="button" data-plato="${p.id}">
       <span class="media">${media(p)}</span>
       <span class="card-t"><small>${p.cat.nombre}</small><strong>${p.nombre}</strong></span>
-      <span class="precio">${p.precio}&nbsp;€</span>
+      <span class="etiqueta">${p.precio}&nbsp;€</span>
     </button></li>`).join("");
 
-  const [prev, next] = $$("[data-mover]");
-  const flechas = () => {
-    prev.disabled = rail.scrollLeft < 8;
-    next.disabled = rail.scrollLeft + rail.clientWidth > rail.scrollWidth - 8;
+  const flechas = $$("[data-mover]");
+  const pintarFlechas = () => {
+    flechas[0].disabled = rail.scrollLeft < 8;
+    flechas[1].disabled = rail.scrollLeft + rail.clientWidth > rail.scrollWidth - 8;
   };
-  [prev, next].forEach((b) => b.addEventListener("click", () => {
-    const paso = $("li", rail).offsetWidth + 14;
-    rail.scrollBy({ left: paso * +b.dataset.mover, behavior: reduce.matches ? "auto" : "smooth" });
+  flechas.forEach((b) => b.addEventListener("click", () => {
+    rail.scrollBy({ left: ($("li", rail).offsetWidth + 16) * +b.dataset.mover, behavior: suave() });
   }));
-  rail.addEventListener("scroll", flechas, { passive: true });
-  addEventListener("resize", flechas);
-  flechas();
+  rail.addEventListener("scroll", pintarFlechas, { passive: true });
+  addEventListener("resize", pintarFlechas);
+  pintarFlechas();
 
   /* ---------- Carta con pestañas ---------- */
   const tabs = $("#tabs"), panel = $("#panel");
   tabs.innerHTML = CARTA.map((c) =>
-    `<button type="button" role="tab" id="tab-${c.id}" aria-controls="panel" data-cat="${c.id}">${c.nombre}</button>`).join("");
+    `<button type="button" role="tab" id="tab-${c.id}" aria-controls="panel" data-cat="${c.id}"><span>${c.nombre}</span></button>`).join("");
 
   function verCategoria(id, mover) {
     const cat = CARTA.find((c) => c.id === id);
@@ -129,15 +147,13 @@
       const on = t.dataset.cat === id;
       t.setAttribute("aria-selected", on);
       t.tabIndex = on ? 0 : -1;
-      if (on && mover) {
-        tabs.scrollTo({ left: t.offsetLeft - (tabs.clientWidth - t.offsetWidth) / 2, behavior: reduce.matches ? "auto" : "smooth" });
-      }
+      if (on && mover) tabs.scrollTo({ left: t.offsetLeft - (tabs.clientWidth - t.offsetWidth) / 2, behavior: suave() });
     });
     panel.setAttribute("aria-labelledby", `tab-${id}`);
     panel.innerHTML = `${cat.nota ? `<p class="nota">${cat.nota}</p>` : ""}<ul class="lista">${
       cat.platos.map(([pid]) => platos.get(pid)).map((p) => `
       <li><button class="plato" type="button" data-plato="${p.id}">
-        ${p.foto ? `<span class="mini">${media(p)}</span>` : ""}
+        <span class="mini">${media(p)}</span>
         <span class="plato-t"><strong>${p.nombre}</strong>${resumen(p)}</span>
         <span class="precio">${p.precio}&nbsp;€</span>
       </button></li>`).join("")}</ul>`;
@@ -148,7 +164,7 @@
     verCategoria(t.dataset.cat, true);
     // Si la barra está fijada arriba, vuelve al principio de la lista.
     const top = $("#carta-lista").getBoundingClientRect().top;
-    if (top < 0) scrollTo({ top: scrollY + top - 56, behavior: "auto" });
+    if (top < 0) scrollTo({ top: scrollY + top - 56, behavior: "instant" });
   });
   tabs.addEventListener("keydown", (ev) => {
     const all = $$("[role=tab]", tabs), i = all.indexOf(document.activeElement);
@@ -160,22 +176,34 @@
     t.focus();
   });
   // Por la mañana se abre en desayunos; el resto del día, en hamburguesas.
-  verCategoria(estado().minutos < 720 && estado().minutos > 300 ? "desayunos" : "hamburguesas");
+  const { minutos } = estado();
+  verCategoria(minutos >= 300 && minutos < 720 ? "desayunos" : "hamburguesas");
 
   /* ---------- Ficha y visor ---------- */
-  const ficha = $("#ficha"), visor = $("#visor");
-  const abrir = (dlg) => { dlg.showModal(); document.documentElement.classList.add("fijo"); };
+  const ficha = $("#ficha"), visor = $("#visor"), raiz = document.documentElement;
+  const abrir = (dlg) => {
+    raiz.style.setProperty("--barra-scroll", `${innerWidth - raiz.clientWidth}px`); // evita el salto al ocultarla
+    raiz.classList.add("fijo");
+    dlg.showModal();
+  };
   [ficha, visor].forEach((dlg) => {
     dlg.addEventListener("click", (ev) => {
       if (ev.target === dlg || ev.target.closest("[data-cerrar]")) dlg.close();
     });
-    dlg.addEventListener("close", () => document.documentElement.classList.remove("fijo"));
+    dlg.addEventListener("close", () => raiz.classList.remove("fijo"));
   });
+
+  let actual;
+  const pintarPedido = () => {
+    const op = $("#f-op input:checked");
+    $("#f-wa").href = waLink(`Hola, quiero pedir: ${actual.nombre}${op ? ` – ${op.value}` : ""} (${actual.cat.nombre}, ${actual.precio} €)`);
+  };
+  $("#f-op").addEventListener("change", pintarPedido);
 
   document.addEventListener("click", (ev) => {
     const b = ev.target.closest("[data-plato]");
     if (!b) return;
-    const p = platos.get(b.dataset.plato);
+    const p = actual = platos.get(b.dataset.plato);
     $("#f-media").innerHTML = media(p);
     $("#f-cat").textContent = p.cat.nombre;
     $("#f-nombre").textContent = p.nombre;
@@ -183,7 +211,10 @@
     $("#f-extra").textContent = p.cat.extra || "";
     $("#f-ing").innerHTML = p.ingredientes.map((i) => `<li>${i}</li>`).join("");
     $("#f-ing-t").hidden = !p.ingredientes.length;
-    $("#f-wa").href = waLink(`Hola, quiero pedir: ${p.nombre} (${p.cat.nombre}, ${p.precio} €)`);
+    $("#f-op").hidden = !p.opciones.length;
+    $("#f-op div").innerHTML = p.opciones.map((o, i) =>
+      `<label><input type="radio" name="opcion" value="${o}"${i ? "" : " checked"}><span>${mayus(o)}</span></label>`).join("");
+    pintarPedido();
     abrir(ficha);
     $(".hoja", ficha).scrollTop = 0;
   });
@@ -192,7 +223,7 @@
   const { galeria } = CONFIG.fotos;
   if (galeria.length) {
     $("#galeria").innerHTML = galeria.map((f, i) =>
-      `<button type="button" data-foto="${i}" aria-label="Ampliar: ${f.alt}"><img src="fotos/${f.src}" alt="${f.alt}" loading="lazy" decoding="async"></button>`).join("");
+      `<button type="button" data-foto="${i}" aria-label="Ampliar: ${f.alt}"><img src="fotos/${f.src}" alt="" loading="lazy" decoding="async"></button>`).join("");
     $("#galeria").addEventListener("click", (ev) => {
       const b = ev.target.closest("[data-foto]");
       if (!b) return;
@@ -204,20 +235,20 @@
   }
 
   /* ---------- Apariciones y mapa diferido ---------- */
+  const mapa = $("#mapa");
+  const cargarMapa = () => { mapa.src = mapa.dataset.src; };
   if ("IntersectionObserver" in window) {
     const io = new IntersectionObserver((es) => es.forEach((e) => {
       if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
     }), { rootMargin: "0px 0px -6% 0px" });
     $$(".rv").forEach((el) => io.observe(el));
-
-    const mapa = $("#mapa");
     const im = new IntersectionObserver((es) => {
-      if (es.some((e) => e.isIntersecting)) { mapa.src = mapa.dataset.src; im.disconnect(); }
+      if (es.some((e) => e.isIntersecting)) { cargarMapa(); im.disconnect(); }
     }, { rootMargin: "300px" });
     im.observe(mapa);
   } else {
-    $("#mapa").src = $("#mapa").dataset.src;
+    cargarMapa();
   }
 
-  window.PP = { estado }; // permite comprobar el horario: PP.estado(new Date("2027-01-01T12:00:00+01:00"))
+  window.PP = { estado }; // para comprobar el horario: PP.estado(new Date("2027-01-01T12:00:00+01:00"))
 })();
