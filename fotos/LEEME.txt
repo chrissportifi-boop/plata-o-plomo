@@ -1,0 +1,2 @@
+Copia aqui las fotos (WebP o JPG, unos 1600 px la fachada y 900 px el resto)
+y escribe sus nombres en js/config.js, apartado "fotos".
