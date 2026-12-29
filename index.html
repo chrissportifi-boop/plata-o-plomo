@@ -11,10 +11,11 @@
 <meta property="og:description" content="Carta, horario y pedidos por WhatsApp. C. Casañé 6, Palencia.">
 <meta property="og:locale" content="es_ES">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="preload" href="fonts/permanent-marker.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="img/rotulo-movil.webp" as="image" media="(max-width: 899px)">
+<link rel="preload" href="img/rotulo.webp" as="image" media="(min-width: 900px)">
 <link rel="preload" href="fonts/anton.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/styles.css?v=2">
-<script src="js/config.js?v=2"></script>
+<link rel="stylesheet" href="css/styles.css?v=3">
+<script src="js/config.js?v=3"></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -40,31 +41,26 @@
 
 <main>
   <section class="hero" id="inicio">
-    <div class="fachada" id="fachada"></div>
-    <div class="cont hero-g">
-      <div class="hero-t">
-        <p class="estado" data-estado role="status"><i></i><span>Consulta el horario</span></p>
-        <h1 aria-label="Plata o Plomo"><span class="w w1" aria-hidden="true">Plata</span> <span class="w w2" aria-hidden="true">o</span> <span class="w w3" aria-hidden="true">Plomo<svg class="bala" viewBox="0 0 60 60"><path d="M30 30 9 12M30 30 34 3M30 30 54 17M30 30 57 36M30 30 43 55M30 30 21 58M30 30 3 37" stroke="#fbf6ee" stroke-width="1.600" stroke-linecap="round"/><path d="m18 20 7-5 9 0 8 5 4 8-2 10-7 7-10 1-8-4-5-8 1-8Z" fill="#8d8580"/><path d="m20 22 7-4 7 1 7 5 2 7-3 8-6 5-9 0-6-5-3-7Z" fill="#050404"/></svg></span></h1>
-        <p class="lema">Restaurante bar de comida colombiana en Palencia</p>
+    <div class="fachada" id="fachada">
+      <picture class="apagado"><source media="(min-width: 900px)" srcset="img/rotulo-apagado.webp" width="1440" height="810"><img src="img/rotulo-movil-apagado.webp" width="800" height="1000" alt=""></picture>
+      <picture class="luz plata"><source media="(min-width: 900px)" srcset="img/rotulo.webp" width="1440" height="810"><img src="img/rotulo-movil.webp" width="800" height="1000" alt="Ilustración de un rótulo de neón con el nombre Plata o Plomo sobre una persiana metálica" fetchpriority="high"></picture>
+      <picture class="luz plomo" aria-hidden="true"><source media="(min-width: 900px)" srcset="img/rotulo.webp" width="1440" height="810"><img src="img/rotulo-movil.webp" width="800" height="1000" alt=""></picture>
+    </div>
+    <div class="cont hero-t">
+      <p class="estado" data-estado role="status"><i></i><span>Consulta el horario</span></p>
+      <h1><span class="oculto">Plata o Plomo. </span><span class="w">Comida</span> <em class="w">colombiana</em> <span class="w">en Palencia</span></h1>
+      <div class="acciones">
+        <a class="btn rojo" href="#carta">Ver carta<svg><use href="#i-fl"/></svg></a>
+        <a class="btn wa" data-wa href="#donde" target="_blank" rel="noopener"><svg><use href="#i-wa"/></svg>WhatsApp</a>
+        <a class="btn linea" href="tel:+34979710775"><svg><use href="#i-tel"/></svg>Llamar</a>
       </div>
-      <button class="hero-b" type="button" data-plato="plata-o-plomo" aria-label="Ver la hamburguesa Plata o Plomo, 17 euros">
-        <span id="hero-dibujo"></span>
-        <span class="hero-e"><span>Hamburguesa<br>Plata o Plomo</span><b class="etiqueta">17&nbsp;€</b></span>
-      </button>
-      <div class="hero-a">
-        <div class="acciones">
-          <a class="btn rojo" href="#carta">Ver carta<svg><use href="#i-fl"/></svg></a>
-          <a class="btn wa" data-wa href="#donde" target="_blank" rel="noopener"><svg><use href="#i-wa"/></svg>WhatsApp</a>
-          <a class="btn claro" href="tel:+34979710775"><svg><use href="#i-tel"/></svg>Llamar</a>
-        </div>
-        <p class="cocina" id="cocina"></p>
-      </div>
+      <p class="cocina" id="cocina"></p>
     </div>
   </section>
 
   <section class="estrellas" aria-labelledby="t-estrellas">
     <div class="cont cab">
-      <h2 id="t-estrellas" class="rv">Platos estrella</h2>
+      <h2 id="t-estrellas" class="rv">Platos <em>estrella</em></h2>
       <div class="flechas">
         <button type="button" data-mover="-1" aria-label="Platos anteriores"><svg><use href="#i-fl"/></svg></button>
         <button type="button" data-mover="1" aria-label="Platos siguientes"><svg><use href="#i-fl"/></svg></button>
@@ -75,48 +71,52 @@
 
   <section class="sec" id="carta" aria-labelledby="t-carta">
     <div class="cont cab">
-      <h2 id="t-carta" class="rv">La carta</h2>
+      <h2 id="t-carta" class="rv">La <em>carta</em></h2>
       <p class="dato">Domicilio <b class="precio">3 €</b></p>
     </div>
-    <div id="carta-lista">
-      <div class="tabs-bar"><div class="cont tabs" id="tabs" role="tablist" aria-label="Categorías de la carta"></div></div>
-      <div class="cont" id="panel" role="tabpanel"></div>
+    <div class="cont carta-g" id="carta-lista">
+      <div class="tabs-bar"><div class="tabs" id="tabs" role="tablist" aria-label="Categorías de la carta"></div></div>
+      <div id="panel" role="tabpanel"></div>
     </div>
     <p class="cont alergenos">Toca un plato para ver su ficha y pedirlo. Consulta los alérgenos a nuestro personal.</p>
   </section>
 
-  <div class="papel">
-    <section class="cont" id="fotos" aria-labelledby="t-fotos">
-      <h2 id="t-fotos" class="rv">Fotos</h2>
-      <div class="galeria" id="galeria">
-        <div class="sin-fotos">
-          <p>El local y los platos, en nuestro Instagram</p>
-          <a class="btn negro" href="https://www.instagram.com/bar_restaurante_plata_o_plomo/" target="_blank" rel="noopener"><svg><use href="#i-ig"/></svg>Ver Instagram</a>
-        </div>
+  <section class="cont" id="fotos" aria-labelledby="t-fotos">
+    <div class="galeria" id="galeria">
+      <div class="sin-fotos rv">
+        <h2 id="t-fotos">Míranos en <em>Instagram</em></h2>
+        <a class="btn claro" href="https://www.instagram.com/bar_restaurante_plata_o_plomo/" target="_blank" rel="noopener"><svg><use href="#i-ig"/></svg>Ver fotos</a>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <section class="cont dos" id="donde" aria-labelledby="t-donde">
-      <div>
-        <h2 id="t-donde" class="rv">Dónde y cuándo</h2>
+  <section class="cont" id="donde" aria-labelledby="t-donde">
+    <h2 id="t-donde" class="rv">Dónde y <em>cuándo</em></h2>
+    <div class="dos">
+      <div class="panel-h">
         <p class="estado" data-estado><i></i><span>Consulta el horario</span></p>
+        <div class="dia" id="dia" aria-hidden="true" hidden></div>
         <table id="horas"><caption class="oculto">Horario de apertura</caption><tbody></tbody></table>
         <p class="menor">La cocina cierra a las 16:00 y vuelve a las 19:00. <b id="festivos"></b></p>
-        <address>C. Casañé 6, 34002 Palencia<br><a href="tel:+34979710775">979 71 07 75</a></address>
-        <div class="acciones">
-          <a class="btn rojo" href="https://www.google.com/maps/dir/?api=1&amp;destination=Calle%20Casa%C3%B1%C3%A9%206%2C%2034002%20Palencia" target="_blank" rel="noopener"><svg><use href="#i-pin"/></svg>Cómo llegar</a>
-          <a class="btn negro" href="https://www.instagram.com/bar_restaurante_plata_o_plomo/" target="_blank" rel="noopener"><svg><use href="#i-ig"/></svg>Instagram</a>
+      </div>
+      <div class="panel-m">
+        <iframe id="mapa" title="Mapa: C. Casañé 6, Palencia" referrerpolicy="no-referrer-when-downgrade" data-src="https://maps.google.com/maps?q=Calle%20Casa%C3%B1%C3%A9%206%2C%2034002%20Palencia&amp;z=17&amp;hl=es&amp;output=embed"></iframe>
+        <div class="dir">
+          <address><strong>C. Casañé 6</strong>34002 Palencia · <a href="tel:+34979710775">979 71 07 75</a></address>
+          <div class="acciones">
+            <a class="btn rojo" href="https://www.google.com/maps/dir/?api=1&amp;destination=Calle%20Casa%C3%B1%C3%A9%206%2C%2034002%20Palencia" target="_blank" rel="noopener"><svg><use href="#i-pin"/></svg>Cómo llegar</a>
+            <a class="btn linea" href="https://www.instagram.com/bar_restaurante_plata_o_plomo/" target="_blank" rel="noopener"><svg><use href="#i-ig"/></svg>Instagram</a>
+          </div>
         </div>
       </div>
-      <iframe id="mapa" title="Mapa: C. Casañé 6, Palencia" referrerpolicy="no-referrer-when-downgrade" data-src="https://maps.google.com/maps?q=Calle%20Casa%C3%B1%C3%A9%206%2C%2034002%20Palencia&amp;z=17&amp;hl=es&amp;output=embed"></iframe>
-    </section>
-  </div>
+    </div>
+  </section>
 </main>
 
 <footer>
   <div class="cont">
     <p class="marca">Plata <i>o</i> Plomo</p>
-    <p>Web de demostración. Consulta los alérgenos a nuestro personal.</p>
+    <p>Web de demostración. El rótulo de la portada es una ilustración. Consulta los alérgenos a nuestro personal.</p>
   </div>
 </footer>
 
@@ -129,11 +129,13 @@
 <dialog id="ficha" aria-labelledby="f-nombre">
   <button class="cerrar" type="button" data-cerrar aria-label="Cerrar">×</button>
   <div class="hoja">
-    <div class="media" id="f-media"></div>
-    <div class="f-txt">
+    <div class="f-cab" id="f-cab">
+      <div class="media" id="f-media"></div>
       <small id="f-cat"></small>
       <h3 id="f-nombre"></h3>
-      <p class="f-p"><span class="etiqueta" id="f-precio"></span> <span id="f-extra"></span></p>
+      <p class="f-p"><span class="precio" id="f-precio"></span> <span id="f-extra"></span></p>
+    </div>
+    <div class="f-txt">
       <fieldset id="f-op"><legend>Elige</legend><div></div></fieldset>
       <div id="f-ing-t"><h4>Ingredientes</h4><ul id="f-ing"></ul></div>
       <a class="btn wa" id="f-wa" href="#donde" target="_blank" rel="noopener"><svg><use href="#i-wa"/></svg>Pedir por WhatsApp</a>
@@ -148,8 +150,7 @@
 </dialog>
 
 <noscript><p class="cont">Activa JavaScript para ver la carta y el horario, o llámanos al 979 71 07 75.</p></noscript>
-<script src="js/carta.js?v=2"></script>
-<script src="js/dibujos.js?v=2"></script>
-<script src="js/app.js?v=2"></script>
+<script src="js/carta.js?v=3"></script>
+<script src="js/app.js?v=3"></script>
 </body>
 </html>
