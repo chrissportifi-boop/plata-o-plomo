@@ -15,7 +15,7 @@
 
   const media = (p) => p.foto
     ? `<img src="fotos/${p.foto}" alt="${p.nombre}" loading="lazy" decoding="async">`
-    : dibujo(p.id, p.cat.id);
+    : "";
 
   // Línea de ingredientes de la lista, sin repetir el nombre del plato.
   const resumen = (p) => {
@@ -86,6 +86,19 @@
   }).join("");
 
   const poner = (el, t) => { if (el.textContent !== t) el.textContent = t; }; // no repite avisos al lector de pantalla
+  // Barra del turno de hoy: horas abiertas, pausa de cocina y la hora actual.
+  function pintarDia(e) {
+    const h = e.dia === null ? null : CONFIG.horario[e.dia];
+    const caja = $("#dia");
+    caja.hidden = !h;
+    if (!h) return;
+    const pct = (m) => `${((m - h.abre) / (h.cierra - h.abre) * 100).toFixed(2)}%`;
+    const { cierra, vuelve } = CONFIG.cocina;
+    let m = e.minutos;
+    if (e.abierto && m < h.abre) m += DIA;
+    caja.innerHTML = `<div class="dia-b"><i style="left:${pct(cierra)};right:calc(100% - ${pct(vuelve)})"></i>${
+      e.abierto ? `<b style="left:${pct(m)}"></b>` : ""}</div><p><span>${hora(h.abre)}</span><span style="left:${pct((cierra + vuelve) / 2)}">Cocina cerrada</span><span>${hora(h.cierra)}</span></p>`;
+  }
   function pintarEstado() {
     const e = estado();
     $$("[data-estado]").forEach((el) => {
@@ -94,6 +107,7 @@
     });
     poner($("#cocina"), e.cocina);
     $$("#horas tr").forEach((tr) => tr.classList.toggle("hoy", tr.dataset.d.split(",").includes(String(e.dia))));
+    pintarDia(e);
     // Avisa de los festivos de los próximos 60 días y los retira cuando pasan.
     poner($("#festivos"), Object.entries(CONFIG.festivos)
       .filter(([f]) => { const n = Date.parse(f) / 864e5 - e.hoy; return n >= 0 && n <= 60; })
@@ -109,19 +123,19 @@
     img.alt = "Fachada de Plata o Plomo en la calle Casañé";
     img.fetchPriority = "high";
     img.src = `fotos/${CONFIG.fotos.fachada}`;
-    $("#fachada").append(img);
+    $("#fachada").replaceChildren(img);
     $("#inicio").classList.add("con-foto");
-  } else {
-    $("#hero-dibujo").innerHTML = dibujo("plata-o-plomo");
   }
 
   /* ---------- Carrusel ---------- */
   const rail = $("#rail");
   rail.innerHTML = [...platos.values()].filter((p) => p.estrella).map((p) => `
-    <li><button class="card" type="button" data-plato="${p.id}">
+    <li><button class="card${p.foto ? " con-foto" : ""}" type="button" data-plato="${p.id}">
       <span class="media">${media(p)}</span>
-      <span class="card-t"><small>${p.cat.nombre}</small><strong>${p.nombre}</strong></span>
-      <span class="etiqueta">${p.precio}&nbsp;€</span>
+      <small>${p.cat.nombre}</small>
+      <strong>${p.nombre}</strong>
+      <span class="card-i">${p.ingredientes.slice(0, 5).join(" · ")}</span>
+      <span class="card-p"><span class="precio">${p.precio}&nbsp;€</span><svg><use href="#i-fl"/></svg></span>
     </button></li>`).join("");
 
   const flechas = $$("[data-mover]");
@@ -139,7 +153,7 @@
   /* ---------- Carta con pestañas ---------- */
   const tabs = $("#tabs"), panel = $("#panel");
   tabs.innerHTML = CARTA.map((c) =>
-    `<button type="button" role="tab" id="tab-${c.id}" aria-controls="panel" data-cat="${c.id}"><span>${c.nombre}</span></button>`).join("");
+    `<button type="button" role="tab" id="tab-${c.id}" aria-controls="panel" data-cat="${c.id}">${c.nombre}<sup aria-hidden="true">${c.platos.length}</sup></button>`).join("");
 
   function verCategoria(id, mover) {
     const cat = CARTA.find((c) => c.id === id);
@@ -153,7 +167,7 @@
     panel.innerHTML = `${cat.nota ? `<p class="nota">${cat.nota}</p>` : ""}<ul class="lista">${
       cat.platos.map(([pid]) => platos.get(pid)).map((p) => `
       <li><button class="plato" type="button" data-plato="${p.id}">
-        <span class="mini">${media(p)}</span>
+        ${p.foto ? `<span class="mini">${media(p)}</span>` : ""}
         <span class="plato-t"><strong>${p.nombre}</strong>${resumen(p)}</span>
         <span class="precio">${p.precio}&nbsp;€</span>
       </button></li>`).join("")}</ul>`;
@@ -164,11 +178,11 @@
     verCategoria(t.dataset.cat, true);
     // Si la barra está fijada arriba, vuelve al principio de la lista.
     const top = $("#carta-lista").getBoundingClientRect().top;
-    if (top < 0) scrollTo({ top: scrollY + top - 56, behavior: "instant" });
+    if (top < 56) scrollTo({ top: scrollY + top - 56, behavior: "instant" });
   });
   tabs.addEventListener("keydown", (ev) => {
     const all = $$("[role=tab]", tabs), i = all.indexOf(document.activeElement);
-    const j = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: all.length - 1 }[ev.key];
+    const j = { ArrowRight: i + 1, ArrowDown: i + 1, ArrowLeft: i - 1, ArrowUp: i - 1, Home: 0, End: all.length - 1 }[ev.key];
     if (i < 0 || j === undefined) return;
     ev.preventDefault();
     const t = all[(j + all.length) % all.length];
@@ -205,6 +219,7 @@
     if (!b) return;
     const p = actual = platos.get(b.dataset.plato);
     $("#f-media").innerHTML = media(p);
+    $("#f-cab").classList.toggle("con-foto", !!p.foto);
     $("#f-cat").textContent = p.cat.nombre;
     $("#f-nombre").textContent = p.nombre;
     $("#f-precio").textContent = `${p.precio} €`;

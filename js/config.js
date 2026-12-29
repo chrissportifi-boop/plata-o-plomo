@@ -19,7 +19,7 @@ const CONFIG = {
   festivos: { "2027-01-01": "Año Nuevo" },
 
   /* FOTOS: copia los archivos en /fotos y escribe aquí su nombre.
-     Mientras esté vacío, la web usa los dibujos de dibujos.js. */
+     Mientras esté vacío, la portada usa el rótulo ilustrado de /img y los platos van sin foto. */
   fotos: {
     fachada: "",            // ej.: "fachada.webp"
     galeria: [],            // ej.: [{ src: "local-1.webp", alt: "La barra" }]
